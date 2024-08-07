@@ -14,8 +14,6 @@ while (true)
     var receivedData = udpClient.Receive(ref sourceEndPoint);
     var receivedString = Encoding.ASCII.GetString(receivedData);
 
-    Console.WriteLine($"Received {receivedData.Length} bytes from {sourceEndPoint}: {receivedString}");
-
     var response = Encoding.ASCII.GetBytes("");
     udpClient.Send(response, response.Length, sourceEndPoint);
 }
