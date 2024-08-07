@@ -13,7 +13,9 @@ while (true)
     var sourceEndPoint = new IPEndPoint(IPAddress.Any, 0);
     var receivedData = udpClient.Receive(ref sourceEndPoint);
     var receivedString = Encoding.ASCII.GetString(receivedData);
-
+    
+    // do something here
+    
     var response = Encoding.ASCII.GetBytes("");
     udpClient.Send(response, response.Length, sourceEndPoint);
 }
