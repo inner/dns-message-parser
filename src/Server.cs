@@ -14,6 +14,6 @@ while (true)
     var receivedData = udpClient.Receive(ref sourceEndPoint);
     var dnsMessage = new DnsMessage(receivedData);
 
-    var response = dnsMessage.GetResponse();
+    var response = dnsMessage.GetHeaderResponse();
     udpClient.Send(response, response.Length, sourceEndPoint);
 }

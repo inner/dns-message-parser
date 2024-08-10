@@ -31,20 +31,21 @@ public class DnsMessage(byte[] udpPacket)
     private int AuthorityRecordCount { get; set; } = (ushort)((udpPacket[8] << 8) | udpPacket[9]);
     private int AdditionalRecordCount { get; set; } = (ushort)((udpPacket[10] << 8) | udpPacket[11]);
 
-    public byte[] GetResponse()
+    public byte[] GetHeaderResponse()
     {
-        // Convert the message to a byte array
         var response = new byte[12];
 
         response[0] = (byte)(Id >> 8);
         response[1] = (byte)(Id & 0xFF);
         
         IsQuery = false;
+        
         response[2] = (byte)((IsQuery ? 0 : 1) << 7 | (OpCode & 0xF) << 3 |
                              (AuthoritativeAnswer ? 1 : 0) << 2 |
                              (Truncation ? 1 : 0) << 1 | (RecursionDesired ? 1 : 0));
         response[3] =
             (byte)((RecursionAvailable ? 1 : 0) << 7 | (ResponseCode & 0xF));
+        
         response[4] = (byte)(QuestionCount >> 8);
         response[5] = (byte)(QuestionCount & 0xFF);
         response[6] = (byte)(AnswerRecordCount >> 8);
