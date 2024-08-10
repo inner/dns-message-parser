@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
+using codecrafters_dns_server;
 
 var ipAddress = IPAddress.Parse("127.0.0.1");
 var port = 2053;
@@ -12,10 +12,8 @@ while (true)
 {
     var sourceEndPoint = new IPEndPoint(IPAddress.Any, 0);
     var receivedData = udpClient.Receive(ref sourceEndPoint);
-    var receivedString = Encoding.ASCII.GetString(receivedData);
-    
-    // do something here
-    
-    var response = Encoding.ASCII.GetBytes("");
+    var dnsMessage = new DnsMessage(receivedData);
+
+    var response = dnsMessage.GetResponse();
     udpClient.Send(response, response.Length, sourceEndPoint);
 }
