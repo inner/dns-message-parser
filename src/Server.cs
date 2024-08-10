@@ -13,6 +13,8 @@ while (true)
     var sourceEndPoint = new IPEndPoint(IPAddress.Any, 0);
     var receivedData = udpClient.Receive(ref sourceEndPoint);
     var dnsMessage = new DnsMessage(receivedData);
+    
+    Console.WriteLine(dnsMessage.ToString());
 
     var response = dnsMessage.GetHeaderResponse();
     udpClient.Send(response, response.Length, sourceEndPoint);
