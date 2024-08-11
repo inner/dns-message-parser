@@ -4,13 +4,13 @@ public class DnsMessage(byte[] udpPacket)
 {
     private ushort Id { get; } = (ushort)((udpPacket[0] << 8) | udpPacket[1]);
 
-    // ((udpPacket[2] >> 7) & 0x1) == 0;
+    // (udpPacket[2] >> 7) & 0x1
     private bool IsQuery { get; set; } = (udpPacket[2] & 0x80) == 0;
 
     // udpPacket[2] >> 3
     private int OpCode { get; } = udpPacket[2] & 0x78 & 0xF;
 
-    // udpPacket[2] >> 5) & 0x1
+    // (udpPacket[2] >> 5) & 0x1
     private bool AuthoritativeAnswer { get; } = (udpPacket[2] & 0x4) == 1;
 
     // (udpPacket[2] >> 6) & 0x1
@@ -19,7 +19,7 @@ public class DnsMessage(byte[] udpPacket)
     // (udpPacket[2] >> 7) & 0x1
     private bool RecursionDesired { get; } = (udpPacket[2] & 0x80) == 1;
 
-    // (udpPacket[3] >> 7) & 0x1)
+    // (udpPacket[3] >> 7) & 0x1
     private bool RecursionAvailable { get; } = (udpPacket[3] & 0x80) == 1;
 
     // (udpPacket[3] >> 4) & 0x0F
