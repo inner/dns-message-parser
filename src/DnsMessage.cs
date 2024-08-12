@@ -8,7 +8,7 @@ public class DnsMessage(byte[] udpPacket)
     private bool IsQuery { get; set; } = (udpPacket[2] & 0x80) == 0;
 
     // udpPacket[2] >> 3
-    private int OpCode { get; } = udpPacket[2] & 0x78 & 0xF;
+    private int OpCode { get; } = (udpPacket[2] >> 3) & 0xF;
 
     // (udpPacket[2] >> 5) & 0x1
     private bool AuthoritativeAnswer { get; } = (udpPacket[2] & 0x4) == 1;
