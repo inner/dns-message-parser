@@ -69,7 +69,7 @@ public class DnsQuestion(byte[] udpPacket)
 
     private string GetLabel(byte[] udpPacketBytes)
     {
-        var labelSb = new StringBuilder();
+        var labels = new List<string>();
         var startIndex = DnsQuestionSectionStartIndex;
 
         while (true)
@@ -81,11 +81,37 @@ public class DnsQuestion(byte[] udpPacket)
 
             int length = udpPacketBytes[startIndex];
             var labelStartIndex = startIndex + 1;
-            labelSb.Append(Encoding.ASCII.GetString(udpPacketBytes, labelStartIndex, length));
+            labels.Add(Encoding.ASCII.GetString(udpPacketBytes, labelStartIndex, length));
             startIndex = labelStartIndex + length;
         }
-        
-        return labelSb.ToString();
+
+        var domain = string.Join(".", labels);
+        var bytes = ConvertDomainToBytes(domain);
+        bytes.PrintBytesAsHex();
+
+        return domain;
+    }
+
+    private static byte[] ConvertDomainToBytes(string domain)
+    {
+        // Split the domain by dots
+        var parts = domain.Split('.');
+        // Use a MemoryStream to build the byte array dynamically
+        using var stream = new MemoryStream();
+        foreach (var part in parts)
+        {
+            // Write the length of the part as a single byte
+            stream.WriteByte((byte)part.Length);
+            // Write the ASCII bytes of the part
+            var partBytes = Encoding.ASCII.GetBytes(part);
+            stream.Write(partBytes, 0, partBytes.Length);
+        }
+
+        // Write the null byte at the end
+        stream.WriteByte(0);
+
+        // Return the byte array
+        return stream.ToArray();
     }
 
     public override string ToString()
