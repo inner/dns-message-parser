@@ -1,6 +1,8 @@
+using System.Text;
+
 namespace codecrafters_dns_server;
 
-public class DnsMessage(byte[] udpPacket)
+public class DnsHeader(byte[] udpPacket)
 {
     private ushort Id { get; } = (ushort)((udpPacket[0] << 8) | udpPacket[1]);
     private bool IsQuery { get; set; } = (udpPacket[2] & 0x80) == 0;
@@ -21,15 +23,15 @@ public class DnsMessage(byte[] udpPacket)
 
         response[0] = (byte)(Id >> 8);
         response[1] = (byte)(Id & 0xFF);
-        
+
         IsQuery = false;
-        
+
         response[2] = (byte)((IsQuery ? 0 : 1) << 7 | (OpCode & 0xF) << 3 |
                              (AuthoritativeAnswer ? 1 : 0) << 2 |
                              (Truncation ? 1 : 0) << 1 | (RecursionDesired ? 1 : 0));
         response[3] =
             (byte)((RecursionAvailable ? 1 : 0) << 7 | (ResponseCode & 0xF));
-        
+
         response[4] = (byte)(QuestionCount >> 8);
         response[5] = (byte)(QuestionCount & 0xFF);
         response[6] = (byte)(AnswerRecordCount >> 8);
@@ -44,7 +46,7 @@ public class DnsMessage(byte[] udpPacket)
 
     public sealed override string ToString()
     {
-        return $"DnsMessage:\n" +
+        return $"DnsHeader:\n" +
                $"  Id: {Id}\n" +
                $"  IsQuery: {IsQuery}\n" +
                $"  OpCode: {OpCode}\n" +
@@ -58,4 +60,43 @@ public class DnsMessage(byte[] udpPacket)
                $"  AuthorityRecordCount: {AuthorityRecordCount}\n" +
                $"  AdditionalRecordCount: {AdditionalRecordCount}";
     }
+}
+
+public class DnsQuestion(byte[] udpPacket)
+{
+    private const int DnsQuestionSectionStartIndex = 12;
+    private string Label => GetLabel(udpPacket);
+
+    private string GetLabel(byte[] udpPacketBytes)
+    {
+        var labelSb = new StringBuilder();
+        var startIndex = DnsQuestionSectionStartIndex;
+
+        while (true)
+        {
+            if (udpPacketBytes[startIndex] == 0)
+            {
+                break;
+            }
+
+            int length = udpPacketBytes[startIndex];
+            var labelStartIndex = startIndex + 1;
+            labelSb.Append(Encoding.ASCII.GetString(udpPacketBytes, labelStartIndex, length));
+            startIndex = labelStartIndex + length;
+        }
+        
+        return labelSb.ToString();
+    }
+
+    public override string ToString()
+    {
+        return "DnsQuestion:\n" +
+               $"  Label: {Label}\n";
+    }
+}
+
+public class DnsMessage(byte[] udpPacket)
+{
+    public DnsHeader DnsHeader { get; } = new(udpPacket);
+    public DnsQuestion DnsQuestion { get; } = new(udpPacket);
 }
