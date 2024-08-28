@@ -19,5 +19,7 @@ while (true)
     var dnsMessage = new DnsMessage();
     dnsMessage.SetPacketIdentifier(1234);
     dnsMessage.AddDnsQuestion(new DnsQuestionItem("codecrafters.io", DnsType.A, DnsClass.In));
+    dnsMessage.AddDnsAnswer(new DnsAnswerItem("codecrafters.io", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
+    
     udpClient.Send(dnsMessage.GetBytes(), dnsMessage.GetBytes().Length, sourceEndPoint);
 }

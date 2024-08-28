@@ -20,7 +20,7 @@ public class DnsHeader : DnsQuestion
         PacketIdentifier = packetIdentifier;
     }
 
-    private ushort PacketIdentifier
+    public ushort PacketIdentifier
     {
         get => (ushort)((_udpPacket[0] << 8) | _udpPacket[1]);
         set
@@ -47,8 +47,17 @@ public class DnsHeader : DnsQuestion
             _udpPacket[5] = (byte)(value & 0xFF);
         }
     }
+
+    private int AnswerRecordCount
+    {
+        get => DnsAnswers.Count;
+        set
+        {
+            _udpPacket[6] = (byte)(value >> 8);
+            _udpPacket[7] = (byte)(value & 0xFF);
+        }
+    }
     
-    private int AnswerRecordCount { get; set; }
     private int AuthorityRecordCount { get; set; }
     private int AdditionalRecordCount { get; set; }
 
@@ -77,12 +86,16 @@ public class DnsHeader : DnsQuestion
         headerBytes[11] = (byte)(AdditionalRecordCount & 0xFF);
 
         var dnsQuestionBytes = GetDnsQuestionBytes();
+        var dnsAnswerBytes = GetDnsAnswerBytes();
         
-        var combinedBytes = new byte[headerBytes.Length + dnsQuestionBytes.Length];
-        Array.Copy(headerBytes, 0, combinedBytes, 0, headerBytes.Length);
-        Array.Copy(dnsQuestionBytes, 0, combinedBytes, headerBytes.Length, dnsQuestionBytes.Length);
+        var totalSize = headerBytes.Length + dnsQuestionBytes.Length + dnsAnswerBytes.Length;
+        var totalBytes = new byte[totalSize];
+        
+        Array.Copy(headerBytes, 0, totalBytes, 0, headerBytes.Length);
+        Array.Copy(dnsQuestionBytes, 0, totalBytes, headerBytes.Length, dnsQuestionBytes.Length);
+        Array.Copy(dnsAnswerBytes, 0, totalBytes, headerBytes.Length + dnsQuestionBytes.Length, dnsAnswerBytes.Length);
 
-        return combinedBytes;
+        return totalBytes;
     }
 
     public sealed override string ToString()
