@@ -1,10 +1,8 @@
-using System.Text;
-
 namespace codecrafters_dns_server;
 
 public record DnsAnswerItem(string DomainName, DnsType DnsType, DnsClass DnsClass, int TimeToLive, string Data);
 
-public class DnsAnswer
+public class DnsAnswer : DnsMessageBase
 {
     protected readonly IList<DnsAnswerItem> DnsAnswers = new List<DnsAnswerItem>();
 
@@ -55,22 +53,6 @@ public class DnsAnswer
             stream.Write(rdataBytes, 0, rdataBytes.Length);
         }
 
-        return stream.ToArray();
-    }
-
-    protected static byte[] GetDomainNameBytes(string domainName)
-    {
-        var parts = domainName.Split('.');
-
-        using var stream = new MemoryStream();
-        foreach (var part in parts)
-        {
-            stream.WriteByte((byte)part.Length);
-            var partBytes = Encoding.ASCII.GetBytes(part);
-            stream.Write(partBytes, 0, partBytes.Length);
-        }
-
-        stream.WriteByte(0);
         return stream.ToArray();
     }
 }
