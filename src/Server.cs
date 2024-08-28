@@ -12,10 +12,12 @@ while (true)
 {
     var sourceEndPoint = new IPEndPoint(IPAddress.Any, 0);
     var receivedData = udpClient.Receive(ref sourceEndPoint);
-    var dnsMessage = new DnsMessage(receivedData);
-    Console.WriteLine(dnsMessage.DnsHeader);
-    Console.WriteLine(dnsMessage.DnsQuestion);
+    
+    var receivedDnsMessage = new DnsMessage(receivedData);
+    Console.WriteLine(receivedDnsMessage);
 
-    var response = dnsMessage.DnsHeader.GetHeaderResponse();
-    udpClient.Send(response, response.Length, sourceEndPoint);
+    var dnsMessage = new DnsMessage();
+    dnsMessage.SetPacketIdentifier(1234);
+    dnsMessage.AddDnsQuestion(new DnsQuestionItem("codecrafters.io", DnsType.A, DnsClass.In));
+    udpClient.Send(dnsMessage.GetBytes(), dnsMessage.GetBytes().Length, sourceEndPoint);
 }
