@@ -23,7 +23,7 @@ public class DnsHeader : DnsQuestion
     public ushort PacketIdentifier
     {
         get => (ushort)((_udpPacket[0] << 8) | _udpPacket[1]);
-        set
+        private set
         {
             _udpPacket[0] = (byte)(value >> 8);
             _udpPacket[1] = (byte)(value & 0xFF);
@@ -123,7 +123,8 @@ public class DnsHeader : DnsQuestion
         Truncation = (_udpPacket[2] & 0x2) == 1;
         RecursionDesired = (_udpPacket[2] & 0x1) == 1;
         RecursionAvailable = (_udpPacket[3] & 0x80) == 1;
-        ResponseCode = _udpPacket[3] & 0xF;
+        // ResponseCode = _udpPacket[3] & 0xF;
+        ResponseCode = OpCode == 0 ? 0 : 4;
         QuestionCount = (ushort)((_udpPacket[4] << 8) | _udpPacket[5]);
         AnswerRecordCount = (ushort)((_udpPacket[6] << 8) | _udpPacket[7]);
         AuthorityRecordCount = (ushort)((_udpPacket[8] << 8) | _udpPacket[9]);
