@@ -17,35 +17,38 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
     {
         var questions = new List<DnsQuestionItem>();
         var offset = 12;
-        // Read Question Count from bytes 4-5 of the header (big-endian)
-        int questionCount = (udpPacket[4] << 8) | udpPacket[5];
+        var questionCount = (udpPacket[4] << 8) | udpPacket[5];
+        Console.WriteLine($"Number of dns questions will be processed: {questionCount}");
 
-        for (int i = 0; i < questionCount; i++)
+        for (var i = 0; i < questionCount; i++)
         {
-            // Parse QNAME
-            var domainName = new StringBuilder();
+            var domainNameParts = new List<string>();
             while (udpPacket[offset] != 0)
             {
-                int length = udpPacket[offset];
-                offset++;
-                domainName.Append(Encoding.ASCII.GetString(udpPacket, offset, length));
-                offset += length;
-                if (udpPacket[offset] != 0)
+                var domainNamePartLength = udpPacket[offset];
+                if (domainNamePartLength == 0xC0)
                 {
-                    domainName.Append(".");
+                    Console.WriteLine("0xC0");
                 }
+                offset++;
+                domainNameParts.Add(Encoding.ASCII.GetString(udpPacket, offset, domainNamePartLength));
+                offset += domainNamePartLength;
             }
-            offset++; // Move past the null byte at the end of QNAME
 
-            // Parse QTYPE
-            ushort qtype = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
+            var domainName = string.Join(".", domainNameParts);
+            Console.WriteLine($"Extracted domain name: {domainName}");
+            offset++;
+
+            var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
+            var dnsType = (DnsType)dnsTypeValue;
+            Console.WriteLine($"Extracted dns type: {dnsType}");
 
-            // Parse QCLASS
-            ushort qclass = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
+            var dnsClassValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
-
-            Console.WriteLine($"Domain Name: {domainName}, Type: {qtype}, Class: {qclass}");
+            var dnsClass = (DnsClass)dnsClassValue;
+            Console.WriteLine($"Extracted dns class: {dnsClass}");
+            questions.Add(new DnsQuestionItem(domainName, dnsType, dnsClass));
         }
 
         return questions;
