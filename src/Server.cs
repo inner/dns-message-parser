@@ -12,9 +12,8 @@ while (true)
 {
     var sourceEndPoint = new IPEndPoint(IPAddress.Any, 0);
     var receivedData = udpClient.Receive(ref sourceEndPoint);
-    
+
     var receivedDnsMessage = new DnsMessage(receivedData);
-    Console.WriteLine(receivedDnsMessage);
 
     var dnsMessage = new DnsMessage(receivedData);
     dnsMessage.SetPacketIdentifier(receivedDnsMessage.PacketIdentifier);

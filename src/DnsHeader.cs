@@ -7,6 +7,7 @@ public class DnsHeader : DnsQuestion
     private readonly byte[] _udpPacket;
 
     protected DnsHeader(byte[] header)
+        : base(header)
     {
         if (header.Length == 0)
         {
@@ -127,7 +128,6 @@ public class DnsHeader : DnsQuestion
         Truncation = (_udpPacket[2] & 0x2) == 1;
         RecursionDesired = (_udpPacket[2] & 0x1) == 1;
         RecursionAvailable = (_udpPacket[3] & 0x80) == 1;
-        // ResponseCode = _udpPacket[3] & 0xF;
         ResponseCode = OpCode == 0 ? 0 : 4;
         QuestionCount = (ushort)((_udpPacket[4] << 8) | _udpPacket[5]);
         AnswerRecordCount = (ushort)((_udpPacket[6] << 8) | _udpPacket[7]);
