@@ -33,7 +33,7 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
 
             var domainName = string.Join(".", domainNameParts);
             Console.WriteLine($"Extracted domain name: {domainName}");
-            // offset++;
+            offset++;
 
             var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
@@ -45,7 +45,6 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
             var dnsClass = (DnsClass)dnsClassValue;
             Console.WriteLine($"Extracted dns class: {dnsClass}");
             questions.Add(new DnsQuestionItem(domainName, dnsType, dnsClass));
-            offset++;
         }
 
         return questions;
