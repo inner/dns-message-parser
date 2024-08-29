@@ -16,8 +16,6 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
     private static IList<DnsQuestionItem> ParseDnsQuestions(byte[] udpPacket)
     {
         var questions = new List<DnsQuestionItem>();
-
-        // DNS header is 12 bytes
         var offset = 12;
         var questionCount = (udpPacket[4] << 8) | udpPacket[5];
         Console.WriteLine($"Number of dns questions will be processed: {questionCount}");
@@ -35,7 +33,7 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
 
             var domainName = string.Join(".", domainNameParts);
             Console.WriteLine($"Extracted domain name: {domainName}");
-            offset++;
+            // offset++;
 
             var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
