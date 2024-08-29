@@ -22,9 +22,24 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
 
         for (var i = 0; i < questionCount; i++)
         {
-            var domainName = ParseDomainName(udpPacket, ref offset);
+            var domainNameParts = new List<string>();
+            while (udpPacket[offset] != 0)
+            {
+                var length = udpPacket[offset];
+                if (length == 0xC0)
+                {
+                    Console.WriteLine("0xC0");
+                }
+                else
+                {
+                    offset++;
+                    domainNameParts.Add(Encoding.ASCII.GetString(udpPacket, offset, length));
+                    offset += length;
+                }
+            }
 
-            offset++; // Move past the null byte or pointer
+            var domainName = string.Join(".", domainNameParts);
+            offset++;
 
             var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
@@ -33,63 +48,10 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
             var dnsClassValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
             var dnsClass = (DnsClass)dnsClassValue;
-
-            var dnsQuestionItem = new DnsQuestionItem(domainName, dnsType, dnsClass);
-            Console.WriteLine(dnsQuestionItem);
-            questions.Add(dnsQuestionItem);
+            questions.Add(new DnsQuestionItem(domainName, dnsType, dnsClass));
         }
 
         return questions;
-    }
-    
-    private static string ParseDomainName(byte[] udpPacket, ref int offset)
-    {
-        var domainNameParts = new List<string>();
-        bool jumped = false;
-        int originalOffset = offset;
-
-        while (offset < udpPacket.Length)
-        {
-            byte length = udpPacket[offset];
-
-            // Check if it's a pointer
-            if ((length & 0xC0) == 0xC0)
-            {
-                // Pointer detected, read the offset
-                if (offset + 1 >= udpPacket.Length)
-                    throw new ArgumentOutOfRangeException(nameof(udpPacket), "Pointer offset exceeds packet length.");
-
-                int pointerOffset = ((length & 0x3F) << 8) | udpPacket[offset + 1];
-                offset += 2;
-
-                if (!jumped)
-                {
-                    originalOffset = offset;
-                }
-
-                offset = pointerOffset;
-                jumped = true;
-            }
-            else
-            {
-                offset++;
-                if (length == 0)
-                    break;
-
-                if (offset + length > udpPacket.Length)
-                    throw new ArgumentOutOfRangeException(nameof(udpPacket), "Invalid domain name length, exceeds packet boundary.");
-
-                domainNameParts.Add(Encoding.ASCII.GetString(udpPacket, offset, length));
-                offset += length;
-            }
-        }
-
-        if (!jumped)
-        {
-            offset = originalOffset;
-        }
-
-        return string.Join(".", domainNameParts);
     }
 
     protected byte[] GetDnsQuestionBytes()
