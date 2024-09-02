@@ -16,9 +16,14 @@ while (true)
     var receivedDnsMessage = new DnsMessage(receivedData);
 
     var dnsMessage = new DnsMessage(receivedData);
+    
     dnsMessage.SetPacketIdentifier(receivedDnsMessage.PacketIdentifier);
-    dnsMessage.AddDnsQuestion(new DnsQuestionItem(dnsMessage.DomainName, DnsType.A, DnsClass.In));
-    dnsMessage.AddDnsAnswer(new DnsAnswerItem(dnsMessage.DomainName, DnsType.A, DnsClass.In, 60, "8.8.8.8"));
+    
+    foreach (var dnsQuestionItem in receivedDnsMessage.DnsQuestions)
+    {
+        dnsMessage.AddDnsQuestion(new DnsQuestionItem(dnsQuestionItem.DomainName, DnsType.A, DnsClass.In));
+        dnsMessage.AddDnsAnswer(new DnsAnswerItem(dnsQuestionItem.DomainName, DnsType.A, DnsClass.In, 60, "8.8.8.8"));
+    }
     
     udpClient.Send(dnsMessage.GetBytes(), dnsMessage.GetBytes().Length, sourceEndPoint);
 }

@@ -13,12 +13,12 @@ public class DnsHeader : DnsQuestion
         {
             throw new ArgumentException();
         }
-        
+
         _udpPacket = header;
         InitializeHeaderValues();
     }
 
-    public string DomainName => GetDomainName(_udpPacket);
+    public string DomainName => string.Join(".", GetDomainNameParts(_udpPacket));
 
     public void SetPacketIdentifier(ushort packetIdentifier)
     {
@@ -62,7 +62,7 @@ public class DnsHeader : DnsQuestion
             _udpPacket[7] = (byte)(value & 0xFF);
         }
     }
-    
+
     private int AuthorityRecordCount { get; set; }
     private int AdditionalRecordCount { get; set; }
 
@@ -76,8 +76,8 @@ public class DnsHeader : DnsQuestion
         IsQuery = false;
 
         headerBytes[2] = (byte)((IsQuery ? 0 : 1) << 7 | (OpCode & 0xF) << 3 |
-                             (AuthoritativeAnswer ? 1 : 0) << 2 |
-                             (Truncation ? 1 : 0) << 1 | (RecursionDesired ? 1 : 0));
+                                (AuthoritativeAnswer ? 1 : 0) << 2 |
+                                (Truncation ? 1 : 0) << 1 | (RecursionDesired ? 1 : 0));
         headerBytes[3] =
             (byte)((RecursionAvailable ? 1 : 0) << 7 | (ResponseCode & 0xF));
 
@@ -92,10 +92,10 @@ public class DnsHeader : DnsQuestion
 
         var dnsQuestionBytes = GetDnsQuestionBytes();
         var dnsAnswerBytes = GetDnsAnswerBytes();
-        
+
         var totalSize = headerBytes.Length + dnsQuestionBytes.Length + dnsAnswerBytes.Length;
         var totalBytes = new byte[totalSize];
-        
+
         Array.Copy(headerBytes, 0, totalBytes, 0, headerBytes.Length);
         Array.Copy(dnsQuestionBytes, 0, totalBytes, headerBytes.Length, dnsQuestionBytes.Length);
         Array.Copy(dnsAnswerBytes, 0, totalBytes, headerBytes.Length + dnsQuestionBytes.Length, dnsAnswerBytes.Length);
@@ -119,7 +119,7 @@ public class DnsHeader : DnsQuestion
                $"  AuthorityRecordCount: {AuthorityRecordCount}\n" +
                $"  AdditionalRecordCount: {AdditionalRecordCount}";
     }
-    
+
     private void InitializeHeaderValues()
     {
         IsQuery = (_udpPacket[2] & 0x80) == 0;
@@ -133,27 +133,5 @@ public class DnsHeader : DnsQuestion
         AnswerRecordCount = (ushort)((_udpPacket[6] << 8) | _udpPacket[7]);
         AuthorityRecordCount = (ushort)((_udpPacket[8] << 8) | _udpPacket[9]);
         AdditionalRecordCount = (ushort)((_udpPacket[10] << 8) | _udpPacket[11]);
-    }
-
-    private string GetDomainName(byte[] udpPacket)
-    {
-        var labels = new List<string>();
-        var startIndex = 12;
-
-        while (true)
-        {
-            if (udpPacket[startIndex] == 0)
-            {
-                break;
-            }
-
-            int length = udpPacket[startIndex];
-            var labelStartIndex = startIndex + 1;
-            labels.Add(Encoding.ASCII.GetString(udpPacket, labelStartIndex, length));
-            startIndex = labelStartIndex + length;
-        }
-
-        var domainName = string.Join(".", labels);
-        return domainName;
     }
 }

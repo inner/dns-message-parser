@@ -23,22 +23,32 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
         for (var i = 0; i < questionCount; i++)
         {
             var domainNameParts = new List<string>();
-            while (udpPacket[offset] != 0)
+
+            while (offset < udpPacket.Length)
             {
+                if (udpPacket[offset] == 0)
+                {
+                    Console.WriteLine($"null byte at offset: {offset}");
+                    break;
+                }
+
+                if ((udpPacket[offset] & 0xC0) == 0xC0)
+                {
+                    var pointerOffset = ((udpPacket[offset] & 0x3F) << 8) | udpPacket[offset + 1];
+                    domainNameParts.AddRange(GetDomainNameParts(udpPacket, pointerOffset));
+                    break;
+                }
+
                 var length = udpPacket[offset];
-                if (length == 0xC0)
-                {
-                    Console.WriteLine("0xC0");
-                }
-                else
-                {
-                    offset++;
-                    domainNameParts.Add(Encoding.ASCII.GetString(udpPacket, offset, length));
-                    offset += length;
-                }
+                offset++;
+                var domainPart = Encoding.ASCII.GetString(udpPacket, offset, length);
+                Console.WriteLine($"Adding domain part: {domainPart}");
+                domainNameParts.Add(domainPart);
+                offset += length;
             }
 
             var domainName = string.Join(".", domainNameParts);
+            Console.WriteLine($"Question number: {i + 1}, domain name: {domainName}");
             offset++;
 
             var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
