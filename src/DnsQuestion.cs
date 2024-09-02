@@ -18,8 +18,7 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
         var questions = new List<DnsQuestionItem>();
         var offset = 12;
         var questionCount = (udpPacket[4] << 8) | udpPacket[5];
-        Console.WriteLine($"Number of dns questions will be processed: {questionCount}");
-
+        
         for (var i = 0; i < questionCount; i++)
         {
             var domainNameParts = new List<string>();
@@ -28,7 +27,6 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
             {
                 if (udpPacket[offset] == 0)
                 {
-                    Console.WriteLine($"null byte at offset: {offset}");
                     break;
                 }
 
@@ -42,13 +40,11 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
                 var length = udpPacket[offset];
                 offset++;
                 var domainPart = Encoding.ASCII.GetString(udpPacket, offset, length);
-                Console.WriteLine($"Adding domain part: {domainPart}");
                 domainNameParts.Add(domainPart);
                 offset += length;
             }
 
             var domainName = string.Join(".", domainNameParts);
-            Console.WriteLine($"Question number: {i + 1}, domain name: {domainName}");
             offset++;
 
             var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
