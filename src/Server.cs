@@ -221,7 +221,7 @@ static string ReadDomainName(byte[] response, ref int position)
         if ((labelLength & 0xC0) == 0xC0)
         {
             // Handle the offset, which is encoded using the lower 14 bits
-            var offset = ((labelLength & 0x3F) << 8) | response[position]; // 0x3F = 63 in decimal
+            var offset = ((labelLength & 0x3F) << 8) | response[position];
             position++;
 
             // Recursively resolve the compressed domain name
