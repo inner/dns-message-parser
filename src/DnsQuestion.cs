@@ -14,7 +14,7 @@ public class DnsQuestion : DnsAnswer
         }
     }
 
-    public List<DnsQuestionItem> DnsQuestions { get; set; } = new();
+    public List<DnsQuestionItem> DnsQuestions { get; set; } = [];
 
     public void AddDnsQuestion(DnsQuestionItem dnsQuestionItem)
     {
