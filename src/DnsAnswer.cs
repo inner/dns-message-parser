@@ -1,10 +1,12 @@
+using System.Text;
+
 namespace codecrafters_dns_server;
 
-public record DnsAnswerItem(string DomainName, DnsType DnsType, DnsClass DnsClass, int TimeToLive, string Data);
+public record DnsAnswerItem(string DomainName, DnsType DnsType, DnsClass DnsClass, uint TimeToLive, string Data);
 
 public class DnsAnswer : DnsMessageBase
 {
-    protected readonly IList<DnsAnswerItem> DnsAnswers = new List<DnsAnswerItem>();
+    public readonly List<DnsAnswerItem> DnsAnswers = new();
 
     public void AddDnsAnswer(DnsAnswerItem dnsAnswerItem)
     {

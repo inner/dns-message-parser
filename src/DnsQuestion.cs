@@ -4,9 +4,17 @@ namespace codecrafters_dns_server;
 
 public record DnsQuestionItem(string DomainName, DnsType DnsType, DnsClass DnsClass);
 
-public class DnsQuestion(byte[] udpPacket) : DnsAnswer
+public class DnsQuestion : DnsAnswer
 {
-    public IList<DnsQuestionItem> DnsQuestions => ParseDnsQuestions(udpPacket);
+    protected DnsQuestion(byte[] udpPacket)
+    {
+        if (udpPacket.Length > 12)
+        {
+            DnsQuestions.AddRange(ParseDnsQuestions(udpPacket));
+        }
+    }
+
+    public List<DnsQuestionItem> DnsQuestions { get; set; } = new();
 
     public void AddDnsQuestion(DnsQuestionItem dnsQuestionItem)
     {
@@ -60,7 +68,7 @@ public class DnsQuestion(byte[] udpPacket) : DnsAnswer
         return questions;
     }
 
-    protected byte[] GetDnsQuestionBytes()
+    public byte[] GetDnsQuestionBytes()
     {
         using var stream = new MemoryStream();
 

@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace codecrafters_dns_server;
 
 public class DnsHeader : DnsQuestion
@@ -15,78 +13,62 @@ public class DnsHeader : DnsQuestion
         }
 
         _udpPacket = header;
-        InitializeHeaderValues();
+        QueryResponse = (_udpPacket[2] & 0x80) == 0;
     }
 
-    public string DomainName => string.Join(".", GetDomainNameParts(_udpPacket));
+    private ushort PacketIdentifier => (ushort)((_udpPacket[0] << 8) | _udpPacket[1]);
 
-    public void SetPacketIdentifier(ushort packetIdentifier)
+    public bool QueryResponse
     {
-        PacketIdentifier = packetIdentifier;
-    }
-
-    public ushort PacketIdentifier
-    {
-        get => (ushort)((_udpPacket[0] << 8) | _udpPacket[1]);
-        private set
-        {
-            _udpPacket[0] = (byte)(value >> 8);
-            _udpPacket[1] = (byte)(value & 0xFF);
-        }
-    }
-
-    private bool IsQuery { get; set; }
-    private int OpCode { get; set; }
-    private bool AuthoritativeAnswer { get; set; }
-    private bool Truncation { get; set; }
-    private bool RecursionDesired { get; set; }
-    private bool RecursionAvailable { get; set; }
-    private int ResponseCode { get; set; }
-
-    private int QuestionCount
-    {
-        get => DnsQuestions.Count;
+        get => (_udpPacket[2] & 0x80) != 0x00;
         set
         {
-            _udpPacket[4] = (byte)(value >> 8);
-            _udpPacket[5] = (byte)(value & 0xFF);
+            if (value)
+            {
+                _udpPacket[2] |= 0x80;
+            }
+            else
+            {
+                _udpPacket[2] &= 0x7F;
+            }
         }
     }
 
-    private int AnswerRecordCount
-    {
-        get => DnsAnswers.Count;
-        set
-        {
-            _udpPacket[6] = (byte)(value >> 8);
-            _udpPacket[7] = (byte)(value & 0xFF);
-        }
-    }
+    private int OperationCode => (byte)((_udpPacket[2] & 0x78) >> 3);
+    private bool AuthoritativeAnswer => (_udpPacket[2] & 0x04) != 0x00;
+    private bool Truncation => (byte)(_udpPacket[2] & 0x02) != 0x00;
+    private bool RecursionDesired => (byte)(_udpPacket[2] & 0x01) != 0x00;
+    private bool RecursionAvailable => false;
+    private int ResponseCode => (byte)(_udpPacket[3] & 0x0F);
+    public int QuestionCount => (ushort)DnsQuestions.Count;
+    private int AnswerRecordCount => (ushort)DnsAnswers.Count;
+    private int AuthorityRecordCount => 0;
+    private int AdditionalRecordCount => 0;
 
-    private int AuthorityRecordCount { get; set; }
-    private int AdditionalRecordCount { get; set; }
-
-    protected byte[] GetHeaderBytes()
+    public byte[] GetHeaderBytes()
     {
         var headerBytes = new byte[12];
 
         headerBytes[0] = (byte)(PacketIdentifier >> 8);
         headerBytes[1] = (byte)(PacketIdentifier & 0xFF);
 
-        IsQuery = false;
-
-        headerBytes[2] = (byte)((IsQuery ? 0 : 1) << 7 | (OpCode & 0xF) << 3 |
+        headerBytes[2] = (byte)((QueryResponse ? 0 : 1) << 7 | (OperationCode & 0xF) << 3 |
                                 (AuthoritativeAnswer ? 1 : 0) << 2 |
                                 (Truncation ? 1 : 0) << 1 | (RecursionDesired ? 1 : 0));
-        headerBytes[3] =
-            (byte)((RecursionAvailable ? 1 : 0) << 7 | (ResponseCode & 0xF));
+
+        // Console.WriteLine(Convert.ToString(headerBytes[2], 2).PadLeft(8, '0'));
+
+        headerBytes[3] = (byte)((RecursionAvailable ? 1 : 0) << 7 | (ResponseCode & 0xF));
 
         headerBytes[4] = (byte)(QuestionCount >> 8);
         headerBytes[5] = (byte)(QuestionCount & 0xFF);
+
         headerBytes[6] = (byte)(AnswerRecordCount >> 8);
         headerBytes[7] = (byte)(AnswerRecordCount & 0xFF);
+
         headerBytes[8] = (byte)(AuthorityRecordCount >> 8);
         headerBytes[9] = (byte)(AuthorityRecordCount & 0xFF);
+
         headerBytes[10] = (byte)(AdditionalRecordCount >> 8);
         headerBytes[11] = (byte)(AdditionalRecordCount & 0xFF);
 
@@ -97,8 +79,17 @@ public class DnsHeader : DnsQuestion
         var totalBytes = new byte[totalSize];
 
         Array.Copy(headerBytes, 0, totalBytes, 0, headerBytes.Length);
-        Array.Copy(dnsQuestionBytes, 0, totalBytes, headerBytes.Length, dnsQuestionBytes.Length);
-        Array.Copy(dnsAnswerBytes, 0, totalBytes, headerBytes.Length + dnsQuestionBytes.Length, dnsAnswerBytes.Length);
+
+        if (dnsQuestionBytes.Length > 0)
+        {
+            Array.Copy(dnsQuestionBytes, 0, totalBytes, headerBytes.Length, dnsQuestionBytes.Length);
+        }
+
+        if (dnsAnswerBytes.Length > 0)
+        {
+            Array.Copy(dnsAnswerBytes, 0, totalBytes, headerBytes.Length + dnsQuestionBytes.Length,
+                dnsAnswerBytes.Length);
+        }
 
         return totalBytes;
     }
@@ -107,8 +98,8 @@ public class DnsHeader : DnsQuestion
     {
         return $"DnsHeader:\n" +
                $"  Id: {PacketIdentifier}\n" +
-               $"  IsQuery: {IsQuery}\n" +
-               $"  OpCode: {OpCode}\n" +
+               $"  IsQuery: {QueryResponse}\n" +
+               $"  OpCode: {OperationCode}\n" +
                $"  AuthoritativeAnswer: {AuthoritativeAnswer}\n" +
                $"  Truncation: {Truncation}\n" +
                $"  RecursionDesired: {RecursionDesired}\n" +
@@ -117,21 +108,8 @@ public class DnsHeader : DnsQuestion
                $"  QuestionCount: {QuestionCount}\n" +
                $"  AnswerRecordCount: {AnswerRecordCount}\n" +
                $"  AuthorityRecordCount: {AuthorityRecordCount}\n" +
-               $"  AdditionalRecordCount: {AdditionalRecordCount}";
-    }
-
-    private void InitializeHeaderValues()
-    {
-        IsQuery = (_udpPacket[2] & 0x80) == 0;
-        OpCode = (_udpPacket[2] >> 3) & 0xF;
-        AuthoritativeAnswer = (_udpPacket[2] & 0x4) == 1;
-        Truncation = (_udpPacket[2] & 0x2) == 1;
-        RecursionDesired = (_udpPacket[2] & 0x1) == 1;
-        RecursionAvailable = (_udpPacket[3] & 0x80) == 1;
-        ResponseCode = OpCode == 0 ? 0 : 4;
-        QuestionCount = (ushort)((_udpPacket[4] << 8) | _udpPacket[5]);
-        AnswerRecordCount = (ushort)((_udpPacket[6] << 8) | _udpPacket[7]);
-        AuthorityRecordCount = (ushort)((_udpPacket[8] << 8) | _udpPacket[9]);
-        AdditionalRecordCount = (ushort)((_udpPacket[10] << 8) | _udpPacket[11]);
+               $"  AdditionalRecordCount: {AdditionalRecordCount}\n" +
+               $"  DNS Question bytes: {GetDnsQuestionBytes().Length}\n" +
+               $"  Total bytes: {_udpPacket.Length}";
     }
 }
