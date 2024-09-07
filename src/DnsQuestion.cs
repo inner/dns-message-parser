@@ -68,7 +68,7 @@ public class DnsQuestion : DnsAnswer
         return questions;
     }
 
-    public byte[] GetDnsQuestionBytes()
+    protected byte[] GetDnsQuestionBytes()
     {
         using var stream = new MemoryStream();
 
