@@ -45,7 +45,7 @@ public class DnsHeader : DnsQuestion
     private int AuthorityRecordCount => 0;
     private int AdditionalRecordCount => 0;
 
-    public byte[] GetHeaderBytes()
+    protected byte[] GetHeaderBytes()
     {
         var headerBytes = new byte[12];
 
