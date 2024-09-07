@@ -122,6 +122,7 @@ while (true)
     }
 }
 
+// could re-use this method for extracting DNS Question items
 static List<DnsAnswerItem> ParseDnsResponse(byte[] response)
 {
     var dnsAnswers = new List<DnsAnswerItem>();
