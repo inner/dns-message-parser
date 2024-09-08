@@ -93,23 +93,4 @@ public class DnsHeader : DnsQuestion
 
         return totalBytes;
     }
-
-    public sealed override string ToString()
-    {
-        return $"DnsHeader:\n" +
-               $"  Id: {PacketIdentifier}\n" +
-               $"  IsQuery: {QueryResponse}\n" +
-               $"  OpCode: {OperationCode}\n" +
-               $"  AuthoritativeAnswer: {AuthoritativeAnswer}\n" +
-               $"  Truncation: {Truncation}\n" +
-               $"  RecursionDesired: {RecursionDesired}\n" +
-               $"  RecursionAvailable: {RecursionAvailable}\n" +
-               $"  ResponseCode: {ResponseCode}\n" +
-               $"  QuestionCount: {QuestionCount}\n" +
-               $"  AnswerRecordCount: {AnswerRecordCount}\n" +
-               $"  AuthorityRecordCount: {AuthorityRecordCount}\n" +
-               $"  AdditionalRecordCount: {AdditionalRecordCount}\n" +
-               $"  DNS Question bytes: {GetDnsQuestionBytes().Length}\n" +
-               $"  Total bytes: {header.Length}";
-    }
 }
