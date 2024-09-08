@@ -102,6 +102,8 @@ while (true)
                         new DnsAnswerItem("google.com", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
                 }
 
+                resolverResponseDnsMessage.QueryResponse = false;
+
                 udpClient.Send(
                     resolverResponseDnsMessage.GetBytes(),
                     resolverResponseDnsMessage.GetBytes().Length,

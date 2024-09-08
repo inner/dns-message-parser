@@ -14,7 +14,6 @@ public class DnsHeader : DnsQuestion
         
         header = new byte[12];
         Array.Copy(udpPacket, 0, header, 0, 12);
-        QueryResponse = (header[2] & 0x80) == 0;
     }
 
     private ushort PacketIdentifier => (ushort)((header[0] << 8) | header[1]);
@@ -26,11 +25,11 @@ public class DnsHeader : DnsQuestion
         {
             if (value)
             {
-                header[2] |= 0x80;
+                header[2] = (byte)(header[2] | 0x80);
             }
             else
             {
-                header[2] &= 0x7F;
+                header[2] = (byte)(header[2] & 0x7F);
             }
         }
     }
