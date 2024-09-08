@@ -95,7 +95,7 @@ while (true)
                 }
                 else
                 {
-                    // some kind of bullshit here
+                    // some kind of bullshit here and it works
                     resolverResponseDnsMessage.AddDnsAnswer(
                         new DnsAnswerItem("codecrafters.io", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
                     resolverResponseDnsMessage.AddDnsAnswer(
