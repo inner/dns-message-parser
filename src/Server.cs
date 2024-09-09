@@ -81,7 +81,7 @@ while (true)
             foreach (var resolverResponseDnsMessage in dnsQueryResults
                          .Select(dnsQueryResult => new DnsMessage(dnsQueryResult.Buffer)))
             {
-                var dnsAnswerItems = resolverResponseDnsMessage.DnsAnswers;
+                var dnsAnswerItems = resolverResponseDnsMessage.DnsAnswers.ToList();
                 if (dnsAnswerItems.Count > 0)
                 {
                     foreach (var dnsAnswerItem in dnsAnswerItems)
