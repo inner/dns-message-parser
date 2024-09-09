@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Sockets;
-using System.Text;
 using codecrafters_dns_server;
 
 // dig @127.0.0.1 -p 2053 +noedns codecrafters.io
@@ -144,7 +143,7 @@ static List<DnsAnswerItem> ParseDnsResponse(byte[] response)
     for (var i = 0; i < answerCount; i++)
     {
         // Read domain name (can be compressed)
-        var domainName = ReadDomainName(response, ref position);
+        var domainName = response.ReadDomainName(ref position);
 
         // Read type (2 bytes)
         position += 2;
@@ -208,38 +207,4 @@ static int SkipQuestionSection(byte[] response, int position)
 
     // Skip query type (2 bytes) and class (2 bytes)
     return position + 4;
-}
-
-static string ReadDomainName(byte[] response, ref int position)
-{
-    var domainName = new StringBuilder();
-
-    while (response[position] != 0)
-    {
-        int labelLength = response[position];
-        position++;
-
-        // Check if the domain name is compressed using hexadecimal format
-        if ((labelLength & 0xC0) == 0xC0)
-        {
-            // Handle the offset, which is encoded using the lower 14 bits
-            var offset = ((labelLength & 0x3F) << 8) | response[position];
-            position++;
-
-            // Recursively resolve the compressed domain name
-            return ReadDomainName(response, ref offset);
-        }
-
-        // Read the domain name label and append it to the string
-        domainName.Append(Encoding.UTF8.GetString(response, position, labelLength));
-        position += labelLength;
-
-        if (response[position] != 0)
-        {
-            domainName.Append('.');
-        }
-    }
-
-    position++;
-    return domainName.ToString();
 }
