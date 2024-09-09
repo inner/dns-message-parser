@@ -70,4 +70,45 @@ public static class Extensions
         position++;
         return domainName.ToString();
     }
+    
+    public static byte[] GetDnsQuestionBytes(this List<DnsQuestionItem> dnsQuestions)
+    {
+        using var stream = new MemoryStream();
+
+        foreach (var dnsQuestionItem in dnsQuestions)
+        {
+            var domainNameBytes = dnsQuestionItem.DomainName.GetDomainNameBytes();
+
+            var dnsTypeBytes = BitConverter.GetBytes((ushort)dnsQuestionItem.DnsType);
+            var dnsClassBytes = BitConverter.GetBytes((ushort)dnsQuestionItem.DnsClass);
+
+            if (BitConverter.IsLittleEndian)
+            {
+                Array.Reverse(dnsTypeBytes);
+                Array.Reverse(dnsClassBytes);
+            }
+
+            stream.Write(domainNameBytes, 0, domainNameBytes.Length);
+            stream.Write(dnsTypeBytes, 0, dnsTypeBytes.Length);
+            stream.Write(dnsClassBytes, 0, dnsClassBytes.Length);
+        }
+
+        return stream.ToArray();
+    }
+
+    public static byte[] GetDomainNameBytes(this string domainName)
+    {
+        var parts = domainName.Split('.');
+
+        using var stream = new MemoryStream();
+        foreach (var part in parts)
+        {
+            stream.WriteByte((byte)part.Length);
+            var partBytes = Encoding.ASCII.GetBytes(part);
+            stream.Write(partBytes, 0, partBytes.Length);
+        }
+
+        stream.WriteByte(0);
+        return stream.ToArray();
+    }
 }

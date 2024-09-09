@@ -41,29 +41,4 @@ public class DnsQuestion : DnsAnswer
 
         return questions;
     }
-
-    protected byte[] GetDnsQuestionBytes()
-    {
-        using var stream = new MemoryStream();
-
-        foreach (var dnsQuestionItem in DnsQuestions)
-        {
-            var domainNameBytes = GetDomainNameBytes(dnsQuestionItem.DomainName);
-
-            var dnsTypeBytes = BitConverter.GetBytes((ushort)dnsQuestionItem.DnsType);
-            var dnsClassBytes = BitConverter.GetBytes((ushort)dnsQuestionItem.DnsClass);
-
-            if (BitConverter.IsLittleEndian)
-            {
-                Array.Reverse(dnsTypeBytes);
-                Array.Reverse(dnsClassBytes);
-            }
-
-            stream.Write(domainNameBytes, 0, domainNameBytes.Length);
-            stream.Write(dnsTypeBytes, 0, dnsTypeBytes.Length);
-            stream.Write(dnsClassBytes, 0, dnsClassBytes.Length);
-        }
-
-        return stream.ToArray();
-    }
 }

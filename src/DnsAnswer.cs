@@ -17,7 +17,7 @@ public class DnsAnswer(byte[] udpPacket) : DnsMessageBase
 
         foreach (var dnsAnswerItem in DnsAnswers)
         {
-            var domainNameBytes = GetDomainNameBytes(dnsAnswerItem.DomainName);
+            var domainNameBytes = dnsAnswerItem.DomainName.GetDomainNameBytes();
 
             var dnsTypeBytes = BitConverter.GetBytes((ushort)dnsAnswerItem.DnsType);
             var dnsClassBytes = BitConverter.GetBytes((ushort)dnsAnswerItem.DnsClass);
