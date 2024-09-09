@@ -93,9 +93,9 @@ while (true)
                 }
                 else
                 {
-                    // Some kind of bullshit here and it works
+                    // Hardcode some DNS answers for testing purposes
                     resolverResponseDnsMessage.AddDnsAnswer(
-                        new DnsAnswerItem("codecrafters.io", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
+                        new DnsAnswerItem("jetfit.net", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
                     resolverResponseDnsMessage.AddDnsAnswer(
                         new DnsAnswerItem("google.com", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
                 }
