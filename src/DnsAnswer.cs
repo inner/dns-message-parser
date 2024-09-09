@@ -10,8 +10,8 @@ public class DnsAnswer(byte[] udpPacket)
     {
         DnsAnswers.Add(dnsAnswerItem);
     }
-    
-    static List<DnsAnswerItem> ParseDnsAnswers(byte[] udpPacket)
+
+    private static List<DnsAnswerItem> ParseDnsAnswers(byte[] udpPacket)
     {
         var dnsAnswers = new List<DnsAnswerItem>();
     
@@ -38,7 +38,10 @@ public class DnsAnswer(byte[] udpPacket)
             position += 2;
 
             var ipAddress =
-                $"{udpPacket[position]}.{udpPacket[position + 1]}.{udpPacket[position + 2]}.{udpPacket[position + 3]}";
+                $"{udpPacket[position]}." +
+                $"{udpPacket[position + 1]}." +
+                $"{udpPacket[position + 2]}." +
+                $"{udpPacket[position + 3]}";
 
             dnsAnswers.Add(new DnsAnswerItem(domainName, DnsType.A, DnsClass.In, ttl, ipAddress));
             position += dataLength;
