@@ -95,8 +95,53 @@ public static class Extensions
 
         return stream.ToArray();
     }
+    
+    public static byte[] GetDnsAnswerBytes(this List<DnsAnswerItem> dnsAnswers)
+    {
+        using var stream = new MemoryStream();
 
-    public static byte[] GetDomainNameBytes(this string domainName)
+        foreach (var dnsAnswerItem in dnsAnswers)
+        {
+            var domainNameBytes = dnsAnswerItem.DomainName.GetDomainNameBytes();
+
+            var dnsTypeBytes = BitConverter.GetBytes((ushort)dnsAnswerItem.DnsType);
+            var dnsClassBytes = BitConverter.GetBytes((ushort)dnsAnswerItem.DnsClass);
+            var ttlBytes = BitConverter.GetBytes(dnsAnswerItem.TimeToLive);
+
+            if (BitConverter.IsLittleEndian)
+            {
+                Array.Reverse(dnsTypeBytes);
+                Array.Reverse(dnsClassBytes);
+                Array.Reverse(ttlBytes);
+            }
+
+            stream.Write(domainNameBytes, 0, domainNameBytes.Length);
+            stream.Write(dnsTypeBytes, 0, dnsTypeBytes.Length);
+            stream.Write(dnsClassBytes, 0, dnsClassBytes.Length);
+            stream.Write(ttlBytes, 0, ttlBytes.Length);
+
+            var ipAddressParts = dnsAnswerItem.Data.Split('.');
+            var rdataBytes = new byte[4];
+            for (var i = 0; i < 4; i++)
+            {
+                rdataBytes[i] = byte.Parse(ipAddressParts[i]);
+            }
+
+            var rdLengthBytes = BitConverter.GetBytes((ushort)rdataBytes.Length);
+
+            if (BitConverter.IsLittleEndian)
+            {
+                Array.Reverse(rdLengthBytes);
+            }
+
+            stream.Write(rdLengthBytes, 0, rdLengthBytes.Length);
+            stream.Write(rdataBytes, 0, rdataBytes.Length);
+        }
+
+        return stream.ToArray();
+    }
+
+    private static byte[] GetDomainNameBytes(this string domainName)
     {
         var parts = domainName.Split('.');
 

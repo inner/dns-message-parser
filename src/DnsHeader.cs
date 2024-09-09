@@ -66,7 +66,7 @@ public class DnsHeader : DnsQuestion
         headerBytes[11] = (byte)(AdditionalRecordCount & 0xFF);
 
         var dnsQuestionBytes = DnsQuestions.GetDnsQuestionBytes();
-        var dnsAnswerBytes = GetDnsAnswerBytes();
+        var dnsAnswerBytes = DnsAnswers.GetDnsAnswerBytes();
 
         var totalSize = headerBytes.Length + dnsQuestionBytes.Length + dnsAnswerBytes.Length;
         var totalBytes = new byte[totalSize];
