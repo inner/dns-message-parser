@@ -13,7 +13,7 @@ public class DnsQuestion : DnsAnswer
         }
     }
 
-    public List<DnsQuestionItem> DnsQuestions { get; set; } = [];
+    public List<DnsQuestionItem> DnsQuestions { get; } = [];
 
     public void AddDnsQuestion(DnsQuestionItem dnsQuestionItem)
     {

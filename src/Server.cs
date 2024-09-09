@@ -93,7 +93,7 @@ while (true)
                 }
                 else
                 {
-                    // some kind of bullshit here and it works
+                    // Some kind of bullshit here and it works
                     resolverResponseDnsMessage.AddDnsAnswer(
                         new DnsAnswerItem("codecrafters.io", DnsType.A, DnsClass.In, 60, "8.8.8.8"));
                     resolverResponseDnsMessage.AddDnsAnswer(
@@ -113,7 +113,7 @@ while (true)
     }
     else
     {
-        // it will only be a single DNS Question in this case
+        // It will only be a single DNS Question in this case
         var dnsQuestions = sourceDnsMessage.DnsQuestions.ToList();
         
         foreach (var dnsQuestionItem in dnsQuestions)

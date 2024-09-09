@@ -37,7 +37,7 @@ public static class Extensions
             throw new IndexOutOfRangeException("Not enough data for type and class in the DNS question.");
         }
 
-        // Skip query type (2 bytes) and class (2 bytes)
+        // Skip DNS Type (2 bytes) and DNS Class (2 bytes)
         return initialPositionOffset + 4;
     }
     

@@ -62,19 +62,16 @@ public class DnsAnswer(byte[] udpPacket) : DnsMessageBase
     
         var position = 12;
         position = udpPacket.QuestionSectionSkippedPosition(position);
-
-        // Get the number of answer records from the header (6th and 7th bytes)
+        
         var answerCount = (udpPacket[6] << 8) | udpPacket[7];
-
-        // Parse the Answer Section
         for (var i = 0; i < answerCount; i++)
         {
             // Read domain name (can be compressed)
             var domainName = udpPacket.ReadDomainName(ref position);
 
-            // Read type (2 bytes)
+            // Read DNS Type (2 bytes)
             position += 2;
-            // Read class (2 bytes)
+            // Read DNS Class (2 bytes)
             position += 2;
             // Read TTL (4 bytes)
             var ttl = (uint)((udpPacket[position] << 24) | (udpPacket[position + 1] << 16) |
@@ -89,8 +86,6 @@ public class DnsAnswer(byte[] udpPacket) : DnsMessageBase
                 $"{udpPacket[position]}.{udpPacket[position + 1]}.{udpPacket[position + 2]}.{udpPacket[position + 3]}";
 
             dnsAnswers.Add(new DnsAnswerItem(domainName, DnsType.A, DnsClass.In, ttl, ipAddress));
-            Console.WriteLine($"Domain: {domainName}, Type: A, IP Address: {ipAddress}");
-        
             position += dataLength;
         }
 

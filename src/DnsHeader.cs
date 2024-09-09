@@ -48,7 +48,6 @@ public class DnsHeader : DnsQuestion
     protected byte[] GetHeaderBytes()
     {
         var headerBytes = new byte[12];
-
         headerBytes[0] = (byte)(PacketIdentifier >> 8);
         headerBytes[1] = (byte)(PacketIdentifier & 0xFF);
 
@@ -56,19 +55,13 @@ public class DnsHeader : DnsQuestion
                                 (AuthoritativeAnswer ? 1 : 0) << 2 |
                                 (Truncation ? 1 : 0) << 1 | (RecursionDesired ? 1 : 0));
 
-        // Console.WriteLine(Convert.ToString(headerBytes[2], 2).PadLeft(8, '0'));
-
         headerBytes[3] = (byte)((RecursionAvailable ? 1 : 0) << 7 | (ResponseCode & 0xF));
-
         headerBytes[4] = (byte)(QuestionCount >> 8);
         headerBytes[5] = (byte)(QuestionCount & 0xFF);
-
         headerBytes[6] = (byte)(AnswerRecordCount >> 8);
         headerBytes[7] = (byte)(AnswerRecordCount & 0xFF);
-
         headerBytes[8] = (byte)(AuthorityRecordCount >> 8);
         headerBytes[9] = (byte)(AuthorityRecordCount & 0xFF);
-
         headerBytes[10] = (byte)(AdditionalRecordCount >> 8);
         headerBytes[11] = (byte)(AdditionalRecordCount & 0xFF);
 
