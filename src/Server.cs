@@ -56,7 +56,7 @@ while (true)
                 resolverResponseData.Buffer.Length,
                 sourceEndPoint);
 
-            _ = ParseDnsResponse(resolverResponseData.Buffer);
+            _ = ParseDnsAnswers(resolverResponseData.Buffer);
         }
         else
         {
@@ -83,8 +83,7 @@ while (true)
             foreach (var resolverResponseDnsMessage in dnsQueryResults
                          .Select(dnsQueryResult => new DnsMessage(dnsQueryResult.Buffer)))
             {
-                var dnsAnswerItems = ParseDnsResponse(resolverResponseDnsMessage.GetBytes());
-
+                var dnsAnswerItems = resolverResponseDnsMessage.DnsAnswers;
                 if (dnsAnswerItems.Count > 0)
                 {
                     foreach (var dnsAnswerItem in dnsAnswerItems)
@@ -121,46 +120,4 @@ while (true)
 
         udpClient.Send(sourceDnsMessage.GetBytes(), sourceDnsMessage.GetBytes().Length, sourceEndPoint);
     }
-}
-
-static List<DnsAnswerItem> ParseDnsResponse(byte[] udpPacket)
-{
-    var dnsAnswers = new List<DnsAnswerItem>();
-    var position = 12;
-    position = udpPacket.QuestionSectionSkippedPosition(position);
-
-    // Get the number of answer records from the header (6th and 7th bytes)
-    var answerCount = (udpPacket[6] << 8) | udpPacket[7];
-
-    // Parse the Answer Section
-    for (var i = 0; i < answerCount; i++)
-    {
-        // Read domain name (can be compressed)
-        var domainName = udpPacket.ReadDomainName(ref position);
-
-        // Read type (2 bytes)
-        position += 2;
-
-        // Read class (2 bytes)
-        position += 2;
-
-        // Read TTL (4 bytes)
-        var ttl = (uint)((udpPacket[position] << 24) | (udpPacket[position + 1] << 16) |
-                         (udpPacket[position + 2] << 8) | udpPacket[position + 3]);
-        position += 4;
-
-        // Read data length (2 bytes)
-        var dataLength = (ushort)((udpPacket[position] << 8) | udpPacket[position + 1]);
-        position += 2;
-
-        var ipAddress =
-            $"{udpPacket[position]}.{udpPacket[position + 1]}.{udpPacket[position + 2]}.{udpPacket[position + 3]}";
-
-        dnsAnswers.Add(new DnsAnswerItem(domainName, DnsType.A, DnsClass.In, ttl, ipAddress));
-        Console.WriteLine($"Domain: {domainName}, Type: A, IP Address: {ipAddress}");
-        
-        position += dataLength;
-    }
-
-    return dnsAnswers;
 }

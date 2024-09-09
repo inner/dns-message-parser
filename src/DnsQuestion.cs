@@ -7,6 +7,7 @@ public record DnsQuestionItem(string DomainName, DnsType DnsType, DnsClass DnsCl
 public class DnsQuestion : DnsAnswer
 {
     protected DnsQuestion(byte[] udpPacket)
+        : base(udpPacket)
     {
         if (udpPacket.Length > 12)
         {
