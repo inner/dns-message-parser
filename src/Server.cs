@@ -55,6 +55,8 @@ while (true)
                 resolverResponseData.Buffer,
                 resolverResponseData.Buffer.Length,
                 sourceEndPoint);
+
+            Console.WriteLine(new DnsMessage(resolverResponseData.Buffer));
         }
         else
         {
@@ -104,6 +106,8 @@ while (true)
                     resolverResponseDnsMessage.GetBytes(),
                     resolverResponseDnsMessage.GetBytes().Length,
                     sourceEndPoint);
+
+                Console.WriteLine(resolverResponseDnsMessage);
             }
         }
     }
