@@ -50,18 +50,14 @@ public static class Extensions
             int labelLength = udpPacket[position];
             position++;
         
-            // check if compressed
             if ((labelLength & 0xC0) == 0xC0)
             {
-                // Handle the offset, which is encoded using the lower 14 bits
                 var offset = ((labelLength & 0x3F) << 8) | udpPacket[position];
                 position++;
-
-                // Recursively resolve the compressed domain name
+                
                 return ReadDomainName(udpPacket, ref offset);
             }
 
-            // Read the domain name label and append it to the string
             domainName.Append(Encoding.UTF8.GetString(udpPacket, position, labelLength));
             position += labelLength;
 

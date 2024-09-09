@@ -109,7 +109,9 @@ while (true)
     }
     else
     {
+        // it will only be a single DNS Question in this case
         var dnsQuestions = sourceDnsMessage.DnsQuestions.ToList();
+        
         foreach (var dnsQuestionItem in dnsQuestions)
         {
             sourceDnsMessage.AddDnsAnswer(
@@ -117,5 +119,7 @@ while (true)
         }
 
         udpClient.Send(sourceDnsMessage.GetBytes(), sourceDnsMessage.GetBytes().Length, sourceEndPoint);
+        
+        Console.WriteLine(sourceDnsMessage);
     }
 }

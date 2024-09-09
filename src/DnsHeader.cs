@@ -16,7 +16,7 @@ public class DnsHeader : DnsQuestion
         Array.Copy(udpPacket, 0, header, 0, 12);
     }
 
-    private ushort PacketIdentifier => (ushort)((header[0] << 8) | header[1]);
+    protected ushort PacketIdentifier => (ushort)((header[0] << 8) | header[1]);
 
     public bool QueryResponse
     {
@@ -34,16 +34,16 @@ public class DnsHeader : DnsQuestion
         }
     }
 
-    private int OperationCode => (byte)((header[2] & 0x78) >> 3);
-    private bool AuthoritativeAnswer => (header[2] & 0x04) != 0x00;
-    private bool Truncation => (byte)(header[2] & 0x02) != 0x00;
-    private bool RecursionDesired => (byte)(header[2] & 0x01) != 0x00;
-    private bool RecursionAvailable => false;
-    private int ResponseCode => (byte)(header[3] & 0x0F);
+    protected int OperationCode => (byte)((header[2] & 0x78) >> 3);
+    protected bool AuthoritativeAnswer => (header[2] & 0x04) != 0x00;
+    protected bool Truncation => (byte)(header[2] & 0x02) != 0x00;
+    protected bool RecursionDesired => (byte)(header[2] & 0x01) != 0x00;
+    protected bool RecursionAvailable => false;
+    protected int ResponseCode => (byte)(header[3] & 0x0F);
     public int QuestionCount => (ushort)DnsQuestions.Count;
-    private int AnswerRecordCount => (ushort)DnsAnswers.Count;
-    private int AuthorityRecordCount => 0;
-    private int AdditionalRecordCount => 0;
+    protected int AnswerRecordCount => (ushort)DnsAnswers.Count;
+    protected int AuthorityRecordCount => 0;
+    protected int AdditionalRecordCount => 0;
 
     protected byte[] GetHeaderBytes()
     {

@@ -1,5 +1,3 @@
-using System.Text;
-
 namespace codecrafters_dns_server;
 
 public record DnsQuestionItem(string DomainName, DnsType DnsType, DnsClass DnsClass);
