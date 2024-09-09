@@ -115,15 +115,18 @@ while (true)
     {
         // It will only be a single DNS Question in this case
         var dnsQuestions = sourceDnsMessage.DnsQuestions.ToList();
-        
+
         foreach (var dnsQuestionItem in dnsQuestions)
         {
             sourceDnsMessage.AddDnsAnswer(
                 new DnsAnswerItem(dnsQuestionItem.DomainName, DnsType.A, DnsClass.In, 60, "8.8.8.8"));
         }
 
-        udpClient.Send(sourceDnsMessage.GetBytes(), sourceDnsMessage.GetBytes().Length, sourceEndPoint);
-        
+        udpClient.Send(
+            sourceDnsMessage.GetBytes(),
+            sourceDnsMessage.GetBytes().Length,
+            sourceEndPoint);
+
         Console.WriteLine(sourceDnsMessage);
     }
 }
