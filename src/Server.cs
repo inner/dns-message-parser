@@ -55,8 +55,6 @@ while (true)
                 resolverResponseData.Buffer,
                 resolverResponseData.Buffer.Length,
                 sourceEndPoint);
-
-            _ = ParseDnsAnswers(resolverResponseData.Buffer);
         }
         else
         {
