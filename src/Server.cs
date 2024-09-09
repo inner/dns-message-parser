@@ -123,27 +123,20 @@ while (true)
     }
 }
 
-// Could re-use this method for extracting DNS Question items
-static List<DnsAnswerItem> ParseDnsResponse(byte[] response)
+static List<DnsAnswerItem> ParseDnsResponse(byte[] udpPacket)
 {
     var dnsAnswers = new List<DnsAnswerItem>();
-    var position = 0;
-
-    // Skip DNS header (12 bytes)
-    position += 12;
-
-    // Skip the Question Section
-    // This includes the domain name (variable length), type (2 bytes), and class (2 bytes)
-    position = SkipQuestionSection(response, position);
+    var position = 12;
+    position = udpPacket.QuestionSectionSkippedPosition(position);
 
     // Get the number of answer records from the header (6th and 7th bytes)
-    var answerCount = (response[6] << 8) | response[7];
+    var answerCount = (udpPacket[6] << 8) | udpPacket[7];
 
     // Parse the Answer Section
     for (var i = 0; i < answerCount; i++)
     {
         // Read domain name (can be compressed)
-        var domainName = response.ReadDomainName(ref position);
+        var domainName = udpPacket.ReadDomainName(ref position);
 
         // Read type (2 bytes)
         position += 2;
@@ -152,16 +145,16 @@ static List<DnsAnswerItem> ParseDnsResponse(byte[] response)
         position += 2;
 
         // Read TTL (4 bytes)
-        var ttl = (uint)((response[position] << 24) | (response[position + 1] << 16) |
-                         (response[position + 2] << 8) | response[position + 3]);
+        var ttl = (uint)((udpPacket[position] << 24) | (udpPacket[position + 1] << 16) |
+                         (udpPacket[position + 2] << 8) | udpPacket[position + 3]);
         position += 4;
 
         // Read data length (2 bytes)
-        var dataLength = (ushort)((response[position] << 8) | response[position + 1]);
+        var dataLength = (ushort)((udpPacket[position] << 8) | udpPacket[position + 1]);
         position += 2;
 
         var ipAddress =
-            $"{response[position]}.{response[position + 1]}.{response[position + 2]}.{response[position + 3]}";
+            $"{udpPacket[position]}.{udpPacket[position + 1]}.{udpPacket[position + 2]}.{udpPacket[position + 3]}";
 
         dnsAnswers.Add(new DnsAnswerItem(domainName, DnsType.A, DnsClass.In, ttl, ipAddress));
         Console.WriteLine($"Domain: {domainName}, Type: A, IP Address: {ipAddress}");
@@ -170,41 +163,4 @@ static List<DnsAnswerItem> ParseDnsResponse(byte[] response)
     }
 
     return dnsAnswers;
-}
-
-static int SkipQuestionSection(byte[] response, int position)
-{
-    if (position >= response.Length)
-    {
-        return position;
-    }
-
-    // Skip the domain name (variable length)
-    while (response[position] != 0)
-    {
-        // Check if the domain name is compressed
-        if ((response[position] & 0xC0) == 0xC0)
-        {
-            // Skip the pointer (2 bytes total) and break
-            position += 2;
-            break;
-        }
-
-        position += response[position] + 1;
-
-        if (position >= response.Length)
-        {
-            throw new IndexOutOfRangeException("Domain name parsing went out of bounds.");
-        }
-    }
-
-    // Skip the null terminator of the domain name (0x00)
-    position++;
-    if (position + 4 > response.Length)
-    {
-        throw new IndexOutOfRangeException("Not enough data for type and class in the DNS question.");
-    }
-
-    // Skip query type (2 bytes) and class (2 bytes)
-    return position + 4;
 }
