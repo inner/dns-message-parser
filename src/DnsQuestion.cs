@@ -30,32 +30,7 @@ public class DnsQuestion : DnsAnswer
         
         for (var i = 0; i < questionCount; i++)
         {
-            var domainNameParts = new List<string>();
-
-            while (offset < udpPacket.Length)
-            {
-                if (udpPacket[offset] == 0)
-                {
-                    break;
-                }
-
-                if ((udpPacket[offset] & 0xC0) == 0xC0)
-                {
-                    var pointerOffset = ((udpPacket[offset] & 0x3F) << 8) | udpPacket[offset + 1];
-                    domainNameParts.AddRange(GetDomainNameParts(udpPacket, pointerOffset));
-                    break;
-                }
-
-                var length = udpPacket[offset];
-                offset++;
-                var domainPart = Encoding.ASCII.GetString(udpPacket, offset, length);
-                domainNameParts.Add(domainPart);
-                offset += length;
-            }
-
-            var domainName = string.Join(".", domainNameParts);
-            offset++;
-
+            var domainName = udpPacket.ReadDomainName(ref offset);
             var dnsTypeValue = (ushort)((udpPacket[offset] << 8) | udpPacket[offset + 1]);
             offset += 2;
             var dnsType = (DnsType)dnsTypeValue;
