@@ -175,7 +175,6 @@ static List<DnsAnswerItem> ParseDnsResponse(byte[] response)
 
 static int SkipQuestionSection(byte[] response, int position)
 {
-    // Ensure we don't go out of bounds
     if (position >= response.Length)
     {
         return position;
@@ -185,7 +184,7 @@ static int SkipQuestionSection(byte[] response, int position)
     while (response[position] != 0)
     {
         // Check if the domain name is compressed
-        if ((response[position] & 0xC0) == 0xC0) // This is a pointer
+        if ((response[position] & 0xC0) == 0xC0)
         {
             // Skip the pointer (2 bytes total) and break
             position += 2;
