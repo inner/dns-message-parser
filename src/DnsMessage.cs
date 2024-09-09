@@ -28,7 +28,6 @@ public class DnsMessage(byte[] udpPacket)
         sb.AppendLine($"  Authority Record Count: {AuthorityRecordCount}");
         sb.AppendLine($"  Additional Record Count: {AdditionalRecordCount}");
 
-        // DNS Question Information
         sb.AppendLine("DNS Question Information:");
         foreach (var question in DnsQuestions)
         {
@@ -37,7 +36,6 @@ public class DnsMessage(byte[] udpPacket)
             sb.AppendLine($"  Class: {question.DnsClass}");
         }
 
-        // DNS Answer Information
         sb.AppendLine("DNS Answer Information:");
         foreach (var answer in DnsAnswers)
         {
