@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using codecrafters_dns_server;
 
-// dig @127.0.0.1 -p 2053 +noedns codecrafters.io
+// dig @127.0.0.1 -p 2053 +noedns jetfit.net
 
 var programArgs = args
     .Select(x => x.Replace("\"", string.Empty))
