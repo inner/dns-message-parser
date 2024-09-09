@@ -63,7 +63,7 @@ while (true)
             var dnsQueryResults = new List<UdpReceiveResult>();
             foreach (var dnsQuestionItem in sourceDnsMessage.DnsQuestions)
             {
-                var queryDnsMessage = new DnsMessage(sourceData[..12])
+                var queryDnsMessage = new DnsMessage(sourceData)
                 {
                     QueryResponse = true
                 };
