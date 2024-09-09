@@ -2,7 +2,7 @@ namespace codecrafters_dns_server;
 
 public record DnsAnswerItem(string DomainName, DnsType DnsType, DnsClass DnsClass, uint TimeToLive, string Data);
 
-public class DnsAnswer(byte[] udpPacket) : DnsMessageBase
+public class DnsAnswer(byte[] udpPacket)
 {
     public readonly List<DnsAnswerItem> DnsAnswers = ParseDnsAnswers(udpPacket);
 
