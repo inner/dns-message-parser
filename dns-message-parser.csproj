@@ -3,7 +3,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
-    <RootNamespace>codecrafters_dns_server</RootNamespace>
+    <RootNamespace>DnsMessageParser</RootNamespace>
+    <AssemblyName>dns-message-parser</AssemblyName>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>

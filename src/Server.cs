@@ -1,6 +1,6 @@
 using System.Net;
 using System.Net.Sockets;
-using codecrafters_dns_server;
+using DnsMessageParser;
 
 // dig @127.0.0.1 -p 2053 +noedns jetfit.net
 
@@ -25,7 +25,7 @@ if (forwardingEnabled)
     forwarder = new UdpClient();
 }
 
-var ipAddress = IPAddress.Parse("127.0.0.1");
+var ipAddress = IPAddress.Parse("0.0.0.0");
 var port = 2053;
 var udpEndPoint = new IPEndPoint(ipAddress, port);
 var udpClient = new UdpClient(udpEndPoint);

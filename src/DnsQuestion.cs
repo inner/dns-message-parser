@@ -1,4 +1,4 @@
-namespace codecrafters_dns_server;
+namespace DnsMessageParser;
 
 public record DnsQuestionItem(string DomainName, DnsType DnsType, DnsClass DnsClass);
 

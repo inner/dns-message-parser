@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace codecrafters_dns_server;
+namespace DnsMessageParser;
 
 public class DnsMessage(byte[] udpPacket)
     : DnsHeader(udpPacket)

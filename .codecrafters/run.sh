@@ -8,4 +8,4 @@
 
 set -e # Exit on failure
 
-exec /tmp/codecrafters-build-dns-server-csharp/codecrafters-dns-server "$@"
+exec /tmp/codecrafters-build-dns-server-csharp/dns-message-parser "$@"

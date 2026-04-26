@@ -8,4 +8,4 @@
 
 set -e # Exit on failure
 
-dotnet build --configuration Release --output /tmp/codecrafters-build-dns-server-csharp codecrafters-dns-server.csproj
+dotnet build --configuration Release --output /tmp/codecrafters-build-dns-server-csharp dns-message-parser.csproj

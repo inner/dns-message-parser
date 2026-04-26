@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace codecrafters_dns_server;
+namespace DnsMessageParser;
 
 public static class Extensions
 {
